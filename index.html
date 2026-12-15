@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ふせんボード</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-body">
+
+    <!-- ===== 上のバー：①管理メニュー ②ボード名と人数 ③今日の日付（カレンダー） ④予定追加 ===== -->
+    <header class="topbar">
+        <button type="button" id="btnMenu" class="menu-btn" aria-label="管理メニューを開く"><i></i><i></i><i></i></button>
+        <button type="button" id="boardChip" class="board-chip" aria-label="ボードを切り替える">
+            <span id="boardName" class="board-name">読み込み中</span>
+            <small id="boardCount" class="board-count"></small>
+        </button>
+        <button type="button" id="btnDate" class="date-btn" aria-label="カレンダーを開く">
+            <span id="dateText"></span>
+        </button>
+        <button type="button" id="btnAdd" class="add-btn" aria-label="予定を追加">＋ 追加</button>
+    </header>
+
+    <!-- ===== ホーム ===== -->
+    <main class="wrap">
+
+        <section class="stat-row" id="statRow"></section>
+
+        <section class="block" id="classBlock">
+            <div class="block-head">
+                <h2>今日の授業</h2>
+                <button type="button" class="chip-btn" id="btnTimetable">時間割を設定</button>
+            </div>
+            <div id="classList" class="classes"></div>
+        </section>
+
+        <section class="block">
+            <div class="block-head">
+                <h2>本日の予定</h2>
+                <span class="count" id="todayCount"></span>
+            </div>
+            <p class="hint" id="reorderHint">付箋を長押しすると、ドラッグで並べ替えできます</p>
+            <div id="todayList" class="notes"></div>
+        </section>
+
+        <section class="block" id="teamBlock" style="display:none;">
+            <div class="block-head">
+                <h2>みんなの進み具合</h2>
+                <div class="mini-seg" role="tablist">
+                    <button type="button" id="teamToday" class="mini-seg-btn active">今日</button>
+                    <button type="button" id="teamWeek" class="mini-seg-btn">今週</button>
+                </div>
+            </div>
+            <ul id="teamList" class="team"></ul>
+        </section>
+
+        <section class="block">
+            <div class="block-head">
+                <h2>今後の予定</h2>
+                <small class="sub">直近4件</small>
+            </div>
+            <ul id="upcomingList" class="upcoming"></ul>
+        </section>
+
+    </main>
+
+    <!-- ===== ①管理メニュー ===== -->
+    <div class="overlay" id="drawerOverlay"></div>
+    <aside class="drawer" id="drawer" aria-label="管理メニュー">
+        <div class="drawer-head">
+            <h2>管理メニュー</h2>
+            <button type="button" class="close-btn" id="drawerClose" aria-label="閉じる">×</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+
+    <!-- ===== カレンダー ===== -->
+    <div class="modal" id="calendarModal">
+        <div class="modal-card tall">
+            <div class="modal-head">
+                <h2>カレンダー</h2>
+                <button type="button" class="close-btn" data-close="calendarModal" aria-label="閉じる">×</button>
+            </div>
+            <div class="cal-nav">
+                <button type="button" id="calPrev" class="cal-nav-btn" aria-label="前の月">‹</button>
+                <strong id="calTitle"></strong>
+                <button type="button" id="calNext" class="cal-nav-btn" aria-label="次の月">›</button>
+                <button type="button" id="calToday" class="cal-today-btn">今日</button>
+            </div>
+            <div class="cal-week">
+                <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+
+            <div class="cal-day">
+                <div class="cal-day-head">
+                    <strong id="calDayTitle"></strong>
+                    <button type="button" id="calAddBtn" class="chip-btn">＋ この日に予定を追加</button>
+                </div>
+                <ul id="calDayList" class="cal-day-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ④予定追加・編集 ===== -->
+    <div class="modal" id="eventModal">
+        <form class="modal-card" id="eventForm">
+            <div class="modal-head">
+                <h2 id="eventModalTitle">予定を追加</h2>
+                <button type="button" class="close-btn" data-close="eventModal" aria-label="閉じる">×</button>
+            </div>
+
+            <label class="field">
+                <span>予定名 <b class="req">必須</b></span>
+                <input type="text" id="evTitle" maxlength="40" placeholder="例: 買い出し" required>
+            </label>
+
+            <div class="field-row">
+                <label class="field">
+                    <span>日付 <b class="req">必須</b></span>
+                    <input type="date" id="evDate" required>
+                </label>
+                <label class="field">
+                    <span>くり返し</span>
+                    <select id="evRepeat"></select>
+                </label>
+            </div>
+
+            <div class="field-row">
+                <label class="field">
+                    <span>種類</span>
+                    <select id="evCategory"></select>
+                </label>
+                <label class="field">
+                    <span>実施者（担当）</span>
+                    <select id="evAssignee"></select>
+                </label>
+            </div>
+
+            <div class="field">
+                <span>付箋の色</span>
+                <div class="color-picker" id="evColors"></div>
+            </div>
+
+            <div class="field">
+                <span>タスク（チェックリスト）</span>
+                <div id="evTasks" class="task-edit-list"></div>
+                <div class="chip-row">
+                    <button type="button" id="evAddTask" class="chip-btn">＋ タスクを追加</button>
+                    <button type="button" id="evTemplate" class="chip-btn tpl" style="display:none;"></button>
+                </div>
+                <small class="sub">タスクが無い予定は、予定そのものを1つのタスクとして完了にできます。</small>
+            </div>
+
+            <p class="form-error" id="evError" role="alert"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-sub" data-close="eventModal">キャンセル</button>
+                <button type="submit" class="btn-main" id="evSave">保存</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===== タスク選択（付箋をタップ） ===== -->
+    <div class="modal" id="taskModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <button type="button" class="close-btn left" data-close="taskModal" aria-label="閉じる">×</button>
+                <span class="sub" id="taskDate"></span>
+            </div>
+            <div class="task-top">
+                <h2 id="taskTitle"></h2>
+                <div class="task-meta" id="taskMeta"></div>
+            </div>
+            <div class="react-bar" id="reactBar"></div>
+            <ul class="task-list" id="taskList"></ul>
+
+            <div class="timer-box" id="timerBox">
+                <div class="timer-head"><b>⏱ 集中タイマー</b><small class="sub">この付箋に取りかかる時間を決めます</small></div>
+                <div id="timerSet" class="timer-set">
+                    <div class="chip-row" id="timerChips"></div>
+                    <div class="timer-input">
+                        <input type="number" id="timerMin" min="1" max="180" step="1" inputmode="numeric" aria-label="分">
+                        <span>分</span>
+                        <button type="button" class="btn-main small" id="timerStart">はじめる</button>
+                    </div>
+                </div>
+                <div id="timerRun" class="timer-run" style="display:none;">
+                    <div class="timer-big" id="timerBig">25:00</div>
+                    <button type="button" class="btn-sub" id="timerStop">やめる</button>
+                </div>
+            </div>
+
+            <button type="button" id="taskSave" class="btn-main wide">保存</button>
+        </div>
+    </div>
+
+    <!-- ===== ボードの作成・参加 ===== -->
+    <div class="modal" id="boardModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>ボードを増やす</h2>
+                <button type="button" class="close-btn" data-close="boardModal" aria-label="閉じる">×</button>
+            </div>
+
+            <div class="seg" role="tablist">
+                <button type="button" id="segCreate" class="seg-btn active">新しく作る</button>
+                <button type="button" id="segJoin" class="seg-btn">招待コードで参加</button>
+            </div>
+
+            <form id="boardCreateForm" class="stack">
+                <label class="field">
+                    <span>ボード名 <b class="req">必須</b></span>
+                    <input type="text" id="bdName" maxlength="20" placeholder="例: 家族 / サークル / 班課題" required>
+                </label>
+                <label class="field">
+                    <span>ボードの概要</span>
+                    <textarea id="bdDesc" rows="3" maxlength="120" placeholder="例: 家のことを分担するボード"></textarea>
+                </label>
+                <p class="form-error" id="bdError" role="alert"></p>
+                <button type="submit" class="btn-main wide">ボードを作る</button>
+            </form>
+
+            <form id="boardJoinForm" class="stack" style="display:none;">
+                <label class="field">
+                    <span>招待コード（6文字）</span>
+                    <input type="text" id="joinCode" maxlength="6" placeholder="例: K7M2QX" autocapitalize="characters" autocomplete="off" required>
+                </label>
+                <p class="form-error" id="joinError" role="alert"></p>
+                <button type="submit" class="btn-main wide">参加する</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== プロフィール編集 ===== -->
+    <div class="modal" id="profileModal">
+        <form class="modal-card" id="profileForm">
+            <div class="modal-head">
+                <h2>プロフィールを編集</h2>
+                <button type="button" class="close-btn" data-close="profileModal" aria-label="閉じる">×</button>
+            </div>
+
+            <div class="prof-preview" id="profPreview"></div>
+
+            <div class="field">
+                <span>アイコン</span>
+                <div class="emoji-grid" id="profEmojis"></div>
+                <div class="color-row" id="profColors"></div>
+                <div class="chip-row">
+                    <button type="button" class="chip-btn" id="profPhotoBtn">📷 写真を選ぶ</button>
+                    <button type="button" class="chip-btn" id="profPhotoClear" style="display:none;">写真を外す</button>
+                    <input type="file" id="profPhotoFile" accept="image/*" hidden>
+                </div>
+                <small class="sub">絵文字と色でも、自分の写真でも設定できます。写真は小さく加工して保存されます。</small>
+            </div>
+
+            <label class="field">
+                <span>名前 <b class="req">必須</b></span>
+                <input type="text" id="profNameInput" maxlength="20" required>
+            </label>
+
+            <label class="field">
+                <span>自己紹介</span>
+                <textarea id="profBioInput" rows="3" maxlength="100" placeholder="例: 経営学科2年。レポートは早めに出したい派です"></textarea>
+                <small class="sub" id="profBioCount">0 / 100</small>
+            </label>
+
+            <p class="form-error" id="profError" role="alert"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-sub" data-close="profileModal">キャンセル</button>
+                <button type="submit" class="btn-main" id="profSaveBtn">保存</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===== 時間割の設定 ===== -->
+    <div class="modal" id="ttModal">
+        <div class="modal-card tall">
+            <div class="modal-head">
+                <h2>時間割を設定</h2>
+                <button type="button" class="close-btn" data-close="ttModal" aria-label="閉じる">×</button>
+            </div>
+            <p class="sub">曜日を選んで、授業名を入れてください。空のコマは「授業なし」です。</p>
+            <div class="seg" id="ttTabs"></div>
+            <div id="ttRows" class="tt-rows"></div>
+            <details class="tt-times">
+                <summary>各時限の時間を変える</summary>
+                <div id="ttTimes" class="tt-time-list"></div>
+            </details>
+            <p class="form-error" id="ttError" role="alert"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-sub" data-close="ttModal">キャンセル</button>
+                <button type="button" class="btn-main" id="ttSave">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 実行中の集中タイマー（どの画面でも見える） -->
+    <div class="timer-pill" id="timerPill" style="display:none;">
+        <span class="pill-time" id="pillTime">25:00</span>
+        <span class="pill-label" id="pillLabel"></span>
+        <button type="button" id="pillStop" aria-label="タイマーをやめる">×</button>
+    </div>
+
+    <!-- 全部済にしたときのごほうび -->
+    <div class="celebrate" id="celebrate" style="display:none;">
+        <div class="celebrate-card">
+            <div class="cele-emoji">🎉</div>
+            <h2>今日の予定、ぜんぶ済！</h2>
+            <p id="celeText"></p>
+            <button type="button" class="btn-main" id="celeClose">とじる</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

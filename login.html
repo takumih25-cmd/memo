@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ログイン | ふせんボード</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+
+    <main class="login-shell">
+
+        <!-- 左（パソコン）／上（スマホ）：アプリの紹介 -->
+        <section class="login-hero">
+            <div class="hero-brand">
+                <div class="login-logo" aria-hidden="true">
+                    <span class="logo-note n1"></span><span class="logo-note n2"></span><span class="logo-note n3"></span>
+                </div>
+                <h1>ふせんボード</h1>
+            </div>
+
+            <p class="hero-copy">予定とタスクを、<br class="sp-br">みんなで「ふせん」にして共有。</p>
+
+            <!-- ふせんのイメージ（飾り） -->
+            <div class="hero-notes" aria-hidden="true">
+                <div class="hn hn1 c-yellow"><small>課題</small><b>英語レポート</b><span>2/6</span></div>
+                <div class="hn hn2 c-pink"><small>家</small><b>買い出し</b><span>2/2</span><em>済</em></div>
+                <div class="hn hn3 c-sky"><small>サークル</small><b>ミーティング</b><span>0/3</span></div>
+            </div>
+
+            <ul class="hero-points">
+                <li><b>今日やることが、ふせんでひと目</b><span>タップしてチェック、全部終わると「済」</span></li>
+                <li><b>グループで共有できる</b><span>招待コードで参加。誰が終わったかも見える</span></li>
+                <li><b>課題・テストのテンプレ付き</b><span>何から始めるか迷わない</span></li>
+            </ul>
+        </section>
+
+        <!-- 右（パソコン）／下（スマホ）：ログインフォーム -->
+        <section class="login-panel">
+            <div class="login-card">
+                <h2 class="login-title" id="loginTitle">おかえりなさい</h2>
+                <p class="login-lead">アカウントでログインして、続きを始めましょう。</p>
+
+                <div class="login-tabs" role="tablist">
+                    <button type="button" id="tabLogin" class="login-tab active" role="tab" aria-selected="true">ログイン</button>
+                    <button type="button" id="tabRegister" class="login-tab" role="tab" aria-selected="false">新規登録</button>
+                </div>
+
+                <p class="login-error" id="loginError" role="alert"></p>
+
+                <!-- ログイン -->
+                <form id="loginForm" class="login-form">
+                    <label class="lf">
+                        <span>メールアドレス</span>
+                        <input type="email" id="loginEmail" placeholder="example@mail.com" autocomplete="email" required>
+                    </label>
+                    <label class="lf">
+                        <span>パスワード</span>
+                        <input type="password" id="loginPassword" placeholder="パスワード" autocomplete="current-password" required>
+                    </label>
+                    <button type="submit" class="btn-main big" id="loginSubmit">ログイン</button>
+                </form>
+
+                <!-- 新規登録 -->
+                <form id="registerForm" class="login-form" style="display:none;">
+                    <label class="lf">
+                        <span>名前（ほかの人に表示されます）</span>
+                        <input type="text" id="regName" placeholder="例: たくみ" maxlength="20" autocomplete="nickname" required>
+                    </label>
+                    <label class="lf">
+                        <span>メールアドレス</span>
+                        <input type="email" id="regEmail" placeholder="example@mail.com" autocomplete="email" required>
+                    </label>
+                    <label class="lf">
+                        <span>パスワード（6文字以上）</span>
+                        <input type="password" id="regPassword" placeholder="6文字以上" autocomplete="new-password" minlength="6" required>
+                    </label>
+                    <button type="submit" class="btn-main big" id="registerSubmit">アカウントを作ってはじめる</button>
+                </form>
+
+                <p class="login-foot">登録すると、自分専用の「マイメモ」ボードが自動で作られます。</p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="login.js"></script>
+    <script>
+        // タブに合わせて見出しを切り替える（見た目だけ）
+        (function () {
+            var t = document.getElementById("loginTitle"), lead = document.querySelector(".login-lead");
+            function set(isLogin) {
+                t.textContent = isLogin ? "おかえりなさい" : "はじめまして";
+                lead.textContent = isLogin ? "アカウントでログインして、続きを始めましょう。" : "名前とメールアドレスだけで、1分で使いはじめられます。";
+            }
+            document.getElementById("tabLogin").addEventListener("click", function () { set(true); });
+            document.getElementById("tabRegister").addEventListener("click", function () { set(false); });
+        })();
+    </script>
+</body>
+</html>
