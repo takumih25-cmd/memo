@@ -464,3 +464,12 @@ body.is-sorting { user-select: none; -webkit-user-select: none; cursor: grabbing
 .confetti { position: fixed; top: -14px; width: 10px; height: 16px; z-index: 96; pointer-events: none; animation: confetti-fall linear forwards; }
 @keyframes confetti-fall { to { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .celebrate-card { animation: none; } }
+
+/* スマホで日付欄が隣にはみ出して重なる問題の修正 */
+.field-row > .field { min-width: 0; }
+.field input, .field select { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+.field input[type="date"] {
+    -webkit-appearance: none; appearance: none;
+    display: block; min-height: 48px; text-align: left;
+}
+.field input[type="date"]::-webkit-date-and-time-value { text-align: left; }
